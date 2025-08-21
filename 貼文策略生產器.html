@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta 貼文策略產生器 v9.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fade-in { animation: fadeIn 0.6s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .main-button { background-image: linear-gradient(to right, #4f46e5, #7c3aed); }
+        .main-button:hover { background-image: linear-gradient(to right, #4338ca, #6d28d9); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e5e7eb; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .tab-button { transition: all 0.3s ease; }
+        .tab-button.active {
+            color: #4f46e5;
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        #modal-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        #modal-content {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+        .optimize-btn {
+            font-size: 0.75rem;
+            color: #4f46e5;
+            font-weight: 500;
+            background-color: #eef2ff;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+        }
+        .optimize-btn:hover {
+            background-color: #e0e7ff;
+        }
+        .modal-action-btn {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .modal-action-btn:hover {
+            background-color: #e5e7eb;
+            border-color: #9ca3af;
+        }
+        .gemini-powered-btn {
+            background-image: linear-gradient(to right, #d53f8c, #d69e2e);
+            color: white;
+            border: none;
+        }
+        .gemini-powered-btn:hover {
+             background-image: linear-gradient(to right, #b83280, #b7791f);
+        }
+        .copy-btn {
+            background-color: #e5e7eb;
+            color: #4b5563;
+            border: 1px solid #d1d5db;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background-color: #d1d5db;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 mb-2">Meta 貼文策略產生器 v9.1</h1>
+            <p class="text-md md:text-lg text-gray-600">✨ 整合 Gemini AI，從策略到創意，一鍵生成</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-lg border border-gray-200 self-start">
+                <div class="flex justify-between items-center mb-6 border-b pb-3">
+                    <h2 class="text-2xl font-bold text-gray-800">1. 輸入你的策略核心</h2>
+                    <button type="button" id="fillExampleBtn" class="text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-1 px-3 rounded-lg transition-colors">一鍵填入範例</button>
+                </div>
+                <form id="plannerForm" class="space-y-6">
+                    <div>
+                        <label for="quarterlyGoal" class="block text-sm font-medium text-gray-700 mb-2">本季核心目標</label>
+                        <select id="quarterlyGoal" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option value="提升品牌知名度">提升品牌知名度 (Awareness)</option>
+                            <option value="深化顧客關係">深化顧客關係 (Engagement)</option>
+                            <option value="推動主力商品銷售">推動主力商品銷售 (Conversion)</option>
+                            <option value="教育市場建立權威">教育市場/建立權威 (Authority)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="persona" class="block text-sm font-medium text-gray-700 mb-2">AI 專家角色 (Persona)</label>
+                        <select id="persona" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                            <option value="整合行銷專家">整合行銷專家</option>
+                            <option value="消費心理學專家">消費心理學專家</option>
+                            <option value="電商廣告文案專家">電商廣告文案專家</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="industry" class="block text-sm font-medium text-gray-700 mb-2">產業類別/核心主題</label>
+                        <input type="text" id="industry" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="例：高單價寵物鮮食">
+                    </div>
+                     <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="executionMonth" class="block text-sm font-medium text-gray-700 mb-2">開始月份</label>
+                            <select id="executionMonth" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"></select>
+                        </div>
+                        <div>
+                            <label for="postCount" class="block text-sm font-medium text-gray-700 mb-2">每月篇數</label>
+                            <input type="number" id="postCount" value="8" min="4" max="30" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="audience" class="block text-sm font-medium text-gray-700 mb-2">目標受眾 (TA)</label>
+                        <textarea id="audience" rows="2" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="例：28-40歲，養貓/狗，注重寵物健康..."></textarea>
+                    </div>
+                    <div>
+                        <label for="userNotes" class="block text-sm font-medium text-gray-700 mb-2">額外備註 (選填)</label>
+                        <textarea id="userNotes" rows="2" class="w-full p-3 bg-gray-50 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" placeholder="請在此輸入任何額外需求，例如：強調環保材質、風格希望偏向日系..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full main-button text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-4 focus:ring-purple-300 transition-all transform hover:scale-105 shadow-lg">
+                        <span id="button-text">🚀 生成漏斗策略藍圖</span>
+                        <span id="loading-spinner" class="hidden">AI 策略師規劃中...</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-8">
+                <div id="suggestions" class="space-y-8">
+                    <div id="placeholder" class="text-center py-16 text-gray-500 bg-white rounded-2xl shadow-lg border">
+                        <svg class="mx-auto h-16 w-16 text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1.125-1.5M12 16.5l1.125-1.5m0 0l1.125 1.5m-2.25-1.5l1.125-1.5M12 16.5l-1.125 1.5M12 3.75l3 4.5-3 4.5-3-4.5 3-4.5z" /></svg>
+                        <h3 class="mt-4 text-lg font-medium">你的專屬社群策略總監，待命中</h3>
+                        <p class="mt-1 text-sm">完成左側設定，立即產出三階段的季度作戰計畫！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Optimization -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50 opacity-0">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col transform scale-95 opacity-0">
+            <div class="flex justify-between items-center p-4 border-b">
+                <h3 class="text-lg font-bold text-indigo-800">優化貼文內容</h3>
+                <button id="modal-close-btn" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <div id="modal-original-post" class="mb-6 bg-gray-50 p-4 rounded-lg"></div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+                    <button class="modal-action-btn gemini-powered-btn" data-action="copy">✨ 撰寫完整文案</button>
+                    <button class="modal-action-btn gemini-powered-btn" data-action="headlines">✨ 生成3個標題</button>
+                    <button class="modal-action-btn gemini-powered-btn" data-action="visuals">✨ 提供視覺建議</button>
+                    <button class="modal-action-btn" data-action="ctas">建議不同CTA</button>
+                    <button class="modal-action-btn" data-action="pillar">變更內容支柱</button>
+                </div>
+                <div id="modal-results" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('plannerForm');
+        const suggestionsContainer = document.getElementById('suggestions');
+        const placeholder = document.getElementById('placeholder');
+        const submitButton = form.querySelector('button[type="submit"]');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const monthSelect = document.getElementById('executionMonth');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalOriginalPost = document.getElementById('modal-original-post');
+        const modalResults = document.getElementById('modal-results');
+        const fillExampleBtn = document.getElementById('fillExampleBtn');
+
+        const monthNames = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+        const currentMonth = new Date().getMonth();
+        for (let i = 0; i < 12; i++) {
+            const monthIndex = (currentMonth + i) % 12;
+            const option = document.createElement('option');
+            option.value = monthIndex;
+            option.textContent = monthNames[monthIndex];
+            if (i === 1) { option.selected = true; }
+            monthSelect.appendChild(option);
+        }
+        
+        const seasonalTopics = {0: ["新年新計畫"], 1: ["情人節"], 2: ["婦女節"], 3: ["兒童節"], 4: ["母親節"], 5: ["畢業季"], 6: ["暑假"], 7: ["父親節", "七夕"], 8: ["中秋節"], 9: ["萬聖節"], 10: ["雙11"], 11: ["聖誕節"]};
+        const pillarMixes = {'month1': ['教育價值', '娛樂互動', '教育價值', '娛樂互動', '教育價值', '靈感啟發', '教育價值', '娛樂互動'], 'month2': ['教育價值', '靈感啟發', '娛樂互動', '教育價值', '產品推廣', '娛樂互動', '靈感啟發', '教育價值'], 'month3': ['產品推廣', '教育價值', '靈感啟發', '產品推廣', '娛樂互動', '教育價值', '產品推廣', '顧客見證']};
+        const postContentDB = {'教育價值': {'TopFunnel': {topics: ["{topic}的5大迷思破解", "給新手的{topic}入門指南", "你真的了解{topic}嗎？", "關於{topic}最常見的3個問題"], formats: ['Reels 短影音', '單張資訊圖']},'MidFunnel': {topics: ["深入解析：{topic}的進階技巧", "比較{topic}的A方法 vs B方法", "專家才知道的{topic}秘密", "如何最大化{topic}的效益"], formats: ['輪播圖文 (Carousel)', 'Reels 短影音']},'BotFunnel': {topics: ["案例研究：我們如何用{product}解決{topic}", "購買{product}前必看的3個理由", "為什麼我們的{product}是最佳選擇", "{product}的隱藏用法大公開"], formats: ['輪播圖文 (Carousel)', '長文案貼文']}},'娛樂互動': {'TopFunnel': {topics: ["關於{topic}的趣味票選", "用一個emoji形容你對{topic}的感覺", "測測你是哪一種類型的{topic}愛好者", "一句話證明你懂{topic}"], formats: ['Reels 短影音', '梗圖/多圖貼文', '投票/問答限動']},'MidFunnel': {topics: ["分享你與{topic}的故事", "你最希望我們推出什麼樣的{topic}新品？", "如果{topic}會說話，它會說什麼？", "蓋樓挑戰：{topic}主題接龍"], formats: ['Reels 短影音', '直播互動']},'BotFunnel': {topics: ["曬出你的{product}，贏得好禮！", "票選你最愛的{product}特色", "為我們的新品{product}命名！", "分享你使用{product}後的改變"], formats: ['Reels (UGC合集)', '抽獎活動貼文']}},'靈感啟發': {'TopFunnel': {topics: ["一句關於{topic}的勵志名言", "關於{topic}，你可能不知道的暖心故事", "是什麼讓我們開始關注{topic}？", "改變你對{topic}看法的一張圖"], formats: ['單張質感圖', 'Reels 短影音']},'MidFunnel': {topics: ["創辦人與{topic}的故事", "我們品牌對於{topic}的堅持與理念", "幕後直擊：打造{topic}的日常", "專訪：一位深度用戶的心路歷程"], formats: ['長文案貼文', 'Reels 故事短影音']},'BotFunnel': {topics: ["顧客見證：{product}如何改變了我的人生", "我們的承諾：為什麼你該信任我們", "品牌的下一步：我們的未來藍圖", "感謝有你：來自團隊的真誠分享"], formats: ['輪播圖文 (見證)', '顧客訪談影片']}},'產品推廣': {'MidFunnel': {topics: ["{product}的5大亮點搶先看", "幕後直擊：{product}的誕生過程", "如何將{product}發揮到極致？", "解答關於{product}的10個疑問"], formats: ['輪播圖文 (多角度)', 'Reels 開箱']},'BotFunnel': {topics: ["{season}限定！{product}新品登場", "限時優惠：{product}組合，現省$XXX", "立即預購{product}，加贈獨家好禮", "最後機會！{product}優惠倒數24小時"], formats: ['Reels 短影音', '單張促銷圖', '直播導購']}},'顧客見證': {'BotFunnel': {topics: ["顧客A分享：『{product}解決了我多年的困擾！』", "左右滑動看見證 -> 使用{product}前後的驚人對比", "來自VIP顧客的真實回饋", "他們都推薦！看看用戶怎麼說"], formats: ['輪播圖文 (見證)', '顧客訪談影片', 'Reels (UGC合集)']}}};
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitButton.disabled = true;
+            buttonText.classList.add('hidden');
+            loadingSpinner.classList.remove('hidden');
+            const quarterlyGoal = document.getElementById('quarterlyGoal').value;
+            const industry = document.getElementById('industry').value.trim();
+            const startMonth = parseInt(document.getElementById('executionMonth').value);
+            const postCount = parseInt(document.getElementById('postCount').value);
+            const audience = document.getElementById('audience').value.trim();
+            const userNotes = document.getElementById('userNotes').value.trim();
+            const persona = document.getElementById('persona').value;
+
+            if (!industry || !audience) {
+                // In a real app, a custom modal would be better than alert.
+                alert("請務必填寫「產業類別」與「目標受眾」！");
+                submitButton.disabled = false;
+                buttonText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+                return;
+            }
+            setTimeout(() => {
+                placeholder.style.display = 'none';
+                generateQuarterlyPlan(quarterlyGoal, industry, startMonth, postCount, audience, userNotes, persona);
+                submitButton.disabled = false;
+                buttonText.classList.remove('hidden');
+                loadingSpinner.classList.add('hidden');
+            }, 800);
+        });
+
+        suggestionsContainer.addEventListener('click', function(e) {
+            const button = e.target.closest('.optimize-btn');
+            if (button) {
+                const postData = {
+                    pillar: button.dataset.pillar,
+                    topic: button.dataset.topic,
+                    format: button.dataset.format,
+                    funnel: button.dataset.funnel,
+                    industry: document.getElementById('industry').value.trim(),
+                    persona: document.getElementById('persona').value
+                };
+                openModal(postData);
+            }
+        });
+
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+        modalContent.addEventListener('click', (e) => {
+            const actionButton = e.target.closest('.modal-action-btn');
+            if (actionButton) {
+                const action = actionButton.dataset.action;
+                const postData = JSON.parse(modalContent.dataset.postData);
+                generateOptimization(action, postData);
+            }
+            
+            const pillarBtn = e.target.closest('.pillar-select-btn');
+            if(pillarBtn) {
+                const newPillar = pillarBtn.dataset.pillar;
+                const postData = JSON.parse(modalContent.dataset.postData);
+                updatePillar(newPillar, postData);
+            }
+
+            const copyBtn = e.target.closest('.copy-btn');
+            if (copyBtn) {
+                const contentToCopy = copyBtn.parentElement.nextElementSibling.innerText;
+                copyToClipboard(contentToCopy, copyBtn);
+            }
+        });
+        
+        fillExampleBtn.addEventListener('click', () => {
+             document.getElementById('industry').value = '頂級手沖咖啡豆';
+             document.getElementById('audience').value = '30-45歲，追求生活品味，願意為高品質咖啡付費的都會男女，經常閱讀設計、藝文相關雜誌。';
+             document.getElementById('userNotes').value = '希望強調咖啡豆的產地故事與公平貿易認證。';
+             document.getElementById('quarterlyGoal').value = '提升品牌知名度';
+             document.getElementById('persona').value = '消費心理學專家';
+        });
+
+        function getPersonaBasedTexts(persona) {
+            const texts = {
+                '整合行銷專家': {
+                    main: "我們將採用三階段「行銷漏斗」策略，從廣泛觸及新客群，到深化社群互動，最終引導至轉換目標，層層遞進以達成季度目標。",
+                    month1: "重點在於提供高價值的內容吸引眼球，最大化觸及潛在的 {audience}。運用**互惠原則**，讓新用戶感覺「學到了！」，進而追蹤我們。",
+                    month2: "重點在於建立信任與社群歸屬感。透過品牌故事與深度互動，觸發**情感共鳴**，將新粉絲轉化為認同我們理念的忠實社群。",
+                    month3: "在信任基礎上，策略性地展示產品價值與顧客見證。運用**社會認同**與**稀缺性**原理，降低用戶決策阻力，達成季度目標。"
+                },
+                '消費心理學專家': {
+                    main: "本季策略將圍繞「消費者決策旅程」，運用心理學原理，從引發興趣、建立信任到促成行動，逐步引導受眾。",
+                    month1: "此階段目標是降低新用戶的**認知門檻**，利用**好奇心缺口**與**互惠原則**，提供易於吸收的價值內容，建立正面第一印象。",
+                    month2: "此階段著重於觸發**情感共鳴**與**群體認同**。透過故事、互動建立品牌偏好，讓粉絲從「知道」轉為「喜歡」。",
+                    month3: "此階段將運用**社會認同**（顧客見證）、**權威效應**與**稀缺性**（限時優惠），降低購買決策的**心理摩擦**，臨門一腳完成轉換。"
+                },
+                '電商廣告文案專家': {
+                    main: "本季策略將以「轉化為王」為核心，打造一個從流量獲取到訂單成交的高效變現漏斗，每一篇貼文都為了最終的銷售目標服務。",
+                    month1: "流量等於銷量的前提。此階段目標是最大化**曝光**與**點擊**，用痛點、爽點、癢點內容，快速篩選出高潛力客群。",
+                    month2: "此階段目標是**培育潛在顧客**。透過展示產品的獨特賣點(USP)、解決方案與品牌價值，建立顧客的**購買理由**與信任感。",
+                    month3: "收割的季節。此階段將集中火力，使用強而有力的**行動呼籲(CTA)**、顧客見證與促銷活動，創造**立即下單**的急迫感與必要性。"
+                }
+            };
+            return texts[persona] || texts['整合行銷專家'];
+        }
+
+        function generateQuarterlyPlan(quarterlyGoal, industry, startMonth, postCount, audience, userNotes, persona) {
+            const personaTexts = getPersonaBasedTexts(persona);
+            let userNotesHTML = userNotes ? `<div class="border-t-4 border-yellow-400 bg-yellow-50 text-yellow-800 p-4 rounded-lg mt-4"><h4 class="font-bold mb-2">💡 特別提醒 (根據您的備註)：</h4><p>針對您的需求「${userNotes}」，建議在本季度的內容中，特別是「靈感啟發」與「產品推廣」類貼文，持續貫穿此核心概念，以強化品牌獨特性與記憶點。</p></div>` : '';
+            let quarterlyHTML = `
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 fade-in">
+                <h3 class="text-2xl font-bold text-indigo-800 mb-4">🚀 本季策略 (${persona})：${quarterlyGoal}</h3>
+                <p class="text-sm text-gray-600 mb-4">${personaTexts.main}</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="border-t-4 border-blue-400 bg-blue-50 text-blue-800 p-4 rounded-lg"><h4 class="font-bold mb-2">第一個月：擴大觸及 (漏斗上層)</h4><p>${personaTexts.month1.replace('{audience}', audience)}</p></div>
+                    <div class="border-t-4 border-green-400 bg-green-50 text-green-800 p-4 rounded-lg"><h4 class="font-bold mb-2">第二個月：深化互動 (漏斗中層)</h4><p>${personaTexts.month2}</p></div>
+                    <div class="border-t-4 border-red-400 bg-red-50 text-red-800 p-4 rounded-lg"><h4 class="font-bold mb-2">第三個月：引導轉換 (漏斗下層)</h4><p>${personaTexts.month3}</p></div>
+                </div>
+                ${userNotesHTML}
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 fade-in">
+                <div class="mb-4 border-b border-gray-200"><nav id="tabs" class="flex -mb-px" aria-label="Tabs"></nav></div>
+                <div id="tab-contents"></div>
+            </div>`;
+            suggestionsContainer.innerHTML = quarterlyHTML;
+
+            const tabsContainer = document.getElementById('tabs');
+            const tabContentsContainer = document.getElementById('tab-contents');
+
+            for (let i = 0; i < 3; i++) {
+                const currentMonthIndex = (startMonth + i) % 12;
+                const monthName = monthNames[currentMonthIndex];
+                const isActive = i === 0;
+                const funnelStage = `month${i + 1}`;
+                const funnelStageName = ["擴大觸及", "深化互動", "引導轉換"][i];
+                const tabButton = document.createElement('button');
+                tabButton.className = `tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${isActive ? 'active' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`;
+                tabButton.innerHTML = `${monthName}計畫 <span class="hidden md:inline-block">(${funnelStageName})</span>`;
+                tabButton.dataset.tab = `month-${i}`;
+                tabsContainer.appendChild(tabButton);
+                const tabContent = document.createElement('div');
+                tabContent.id = `month-${i}`;
+                tabContent.className = `tab-content ${isActive ? 'active' : ''}`;
+                let postsHTML = `<div class="grid grid-cols-12 gap-2 items-center p-2 text-xs font-bold text-gray-500 border-b mb-2"><div class="col-span-1 text-center">#</div><div class="col-span-2">內容支柱</div><div class="col-span-4">主題方向</div><div class="col-span-3">建議格式</div><div class="col-span-2"></div></div><div class="space-y-2">`;
+                const seasonal = seasonalTopics[currentMonthIndex] || [];
+                let seasonalPostDone = false;
+                const currentPillarMix = pillarMixes[funnelStage];
+                for (let j = 0; j < postCount; j++) {
+                    let postPillar = currentPillarMix[j % currentPillarMix.length];
+                    let postTopic, postFormat;
+                    const funnelDBKey = i === 0 ? 'TopFunnel' : (i === 1 ? 'MidFunnel' : 'BotFunnel');
+                    if (seasonal.length > 0 && !seasonalPostDone && (j === Math.floor(postCount / 3))) {
+                        postTopic = seasonal[0] + "主題企劃";
+                        postPillar = i < 2 ? '娛樂互動' : '產品推廣';
+                        seasonalPostDone = true;
+                    }
+                    const contentData = postContentDB[postPillar][funnelDBKey] || postContentDB[postPillar]['MidFunnel'] || postContentDB[postPillar]['TopFunnel'];
+                    if (!postTopic) {
+                        postTopic = contentData.topics[Math.floor(Math.random() * contentData.topics.length)];
+                    }
+                    postFormat = contentData.formats[Math.floor(Math.random() * contentData.formats.length)];
+                    postTopic = postTopic.replace(/{topic}|{product}/g, industry).replace('{season}', monthName);
+                    postsHTML += `<div class="grid grid-cols-12 gap-2 items-center p-2 rounded-md hover:bg-gray-50 text-sm"><div class="col-span-1 text-center font-bold text-gray-400">${j + 1}.</div><div class="col-span-2"><span class="px-2 py-1 text-xs font-medium rounded-full ${getPillarColor(postPillar)}">${postPillar}</span></div><div class="col-span-4 text-gray-800">${postTopic}</div><div class="col-span-3 text-gray-600">${postFormat}</div><div class="col-span-2 text-right"><button class="optimize-btn" data-pillar="${postPillar}" data-topic="${postTopic}" data-format="${postFormat}" data-funnel="${funnelStage}">優化 🚀</button></div></div>`;
+                }
+                postsHTML += `</div>`;
+                tabContent.innerHTML = postsHTML;
+                tabContentsContainer.appendChild(tabContent);
+            }
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    });
+                    button.classList.add('active');
+                    button.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    document.getElementById(button.dataset.tab).classList.add('active');
+                });
+            });
+        }
+        
+        function openModal(postData) {
+            modalContent.dataset.postData = JSON.stringify(postData);
+            modalOriginalPost.innerHTML = `<p class="text-sm text-gray-500">原始計畫：</p><p class="font-semibold text-gray-800">${postData.topic}</p><p class="text-xs text-gray-500 mt-1"><span class="px-2 py-1 text-xs font-medium rounded-full ${getPillarColor(postData.pillar)}">${postData.pillar}</span><span class="ml-2">${postData.format}</span></p>`;
+            modalResults.innerHTML = '<p class="text-center text-gray-400">請選擇一項優化功能</p>';
+            modalOverlay.classList.remove('hidden', 'opacity-0');
+            modalOverlay.classList.add('flex');
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('opacity-0');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalOverlay.classList.add('hidden');
+                modalOverlay.classList.remove('flex');
+            }, 300);
+        }
+
+        async function callGemini(prompt) {
+            modalResults.innerHTML = '<p class="text-center text-gray-500 animate-pulse">✨ AI 創作中，請稍候...</p>';
+            const apiKey = ""; // API key will be provided by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts[0].text) {
+                    return result.candidates[0].content.parts[0].text;
+                } else {
+                    return "抱歉，AI 無法生成回應，請稍後再試。";
+                }
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                return `發生錯誤：${error.message}。請檢查網路連線或稍後再試。`;
+            }
+        }
+
+        async function generateOptimization(action, postData) {
+            const { pillar, topic, funnel, industry, persona } = postData;
+            const audience = document.getElementById('audience').value.trim();
+            const userNotes = document.getElementById('userNotes').value.trim();
+            const funnelStageName = funnel === 'month1' ? '擴大觸及' : (funnel === 'month2' ? '深化互動' : '引導轉換');
+
+            let personaInstruction = '';
+            switch(persona) {
+                case '消費心理學專家':
+                    personaInstruction = '你是一位專為台灣市場服務的頂尖**消費心理學專家**。請運用你的專業，著重於探索與引導消費者的內心動機、情感連結與決策捷徑。';
+                    break;
+                case '電商廣告文案專家':
+                    personaInstruction = '你是一位專為台灣市場服務的頂尖**電商廣告文案專家**。你的唯一目標就是「轉換」。請撰寫出最具銷售力、最能促使點擊與購買的內容。';
+                    break;
+                case '整合行銷專家':
+                default:
+                    personaInstruction = '你是一位專為台灣市場服務的頂尖**整合行銷專家**。請從策略高度出發，確保內容能有效傳遞品牌價值並達成該階段的行銷目標。';
+                    break;
+            }
+
+            let prompt = `${personaInstruction}\n\n請根據以下策略，生成對應的內容：\n\n- 產業/主題: ${industry}\n- 漏斗階段: ${funnelStageName}\n- 內容支柱: ${pillar}\n- 目標受眾: ${audience}\n- 貼文主題: ${topic}\n- 額外備註: ${userNotes || '無'}\n\n`;
+            
+            let resultContainer = document.createElement('div');
+            let headerHTML = `<div class="flex justify-between items-center mb-2"><h4 class="font-bold text-gray-800">生成結果 (${persona})：</h4></div>`;
+            let contentHTML = '';
+            let showCopyButton = false;
+
+            switch (action) {
+                case 'copy':
+                    prompt += "任務：請為此主題撰寫一篇完整、生動的 Meta (IG/FB) 貼文，包含引人入勝的開頭、豐富的內文(善用emoji)、明確的行動呼籲(CTA)，以及3-5個相關的 hashtags。請用繁體中文撰寫。";
+                    const fullCopy = await callGemini(prompt);
+                    contentHTML = `<div class="whitespace-pre-wrap bg-gray-100 p-4 rounded-lg text-sm border">${fullCopy}</div>`;
+                    showCopyButton = true;
+                    break;
+                case 'headlines':
+                    prompt += "任務：請為此主題生成3個不同風格、引人注目的標題（每行一個，不要有編號）。";
+                    const headlines = await callGemini(prompt);
+                    contentHTML = `<div class="whitespace-pre-wrap bg-gray-100 p-4 rounded-lg text-sm border">${headlines}</div>`;
+                    showCopyButton = true;
+                    break;
+                case 'visuals':
+                    prompt += "任務：請為此主題提供3個具體、有創意的視覺呈現建議（例如 Reels 腳本、輪播圖設計、單圖構圖等）。";
+                    const visuals = await callGemini(prompt);
+                    contentHTML = `<div class="whitespace-pre-wrap bg-gray-100 p-4 rounded-lg text-sm border">${visuals}</div>`;
+                    showCopyButton = true;
+                    break;
+                case 'ctas':
+                    headerHTML = `<h4 class="font-bold text-gray-800 mb-2">建議的行動呼籲 (CTA)：</h4>`;
+                    contentHTML = `<ul class="list-disc list-inside space-y-2 text-sm"><li><strong>互動型：</strong>「留言分享你的看法！」、「標記一位需要這個的朋友！」</li><li><strong>導流型：</strong>「點擊主頁連結，了解更多！」、「私訊我們索取完整指南！」</li><li><strong>銷售型：</strong>「立即下單，享早鳥優惠！」、「點擊逛逛最新商品！」</li></ul>`;
+                    break;
+                case 'pillar':
+                    headerHTML = '';
+                    contentHTML = `<p class="text-sm text-gray-600 mb-3">請選擇一個新的內容支柱，AI 將為您重新生成主題與格式建議：</p><div class="flex flex-wrap gap-2">`;
+                    const pillars = ['教育價值', '娛樂互動', '靈感啟發', '產品推廣', '顧客見證'];
+                    pillars.forEach(p => {
+                        if (p !== pillar) {
+                            contentHTML += `<button class="pillar-select-btn px-3 py-1 text-xs font-medium rounded-full ${getPillarColor(p)}" data-pillar="${p}">${p}</button>`;
+                        }
+                    });
+                    contentHTML += `</div>`;
+                    break;
+            }
+            
+            resultContainer.innerHTML = headerHTML + contentHTML;
+            if (showCopyButton) {
+                 const copyButtonContainer = document.createElement('div');
+                 copyButtonContainer.innerHTML = `<button class="copy-btn mt-2">複製內容</button>`;
+                 resultContainer.querySelector('h4').parentElement.appendChild(copyButtonContainer.firstChild);
+            }
+            modalResults.innerHTML = '';
+            modalResults.appendChild(resultContainer);
+        }
+
+        function updatePillar(newPillar, postData) {
+            const { funnel, industry } = postData;
+            const funnelDBKey = funnel === 'month1' ? 'TopFunnel' : (funnel === 'month2' ? 'MidFunnel' : 'BotFunnel');
+            const contentData = postContentDB[newPillar][funnelDBKey] || postContentDB[newPillar]['MidFunnel'] || postContentDB[newPillar]['TopFunnel'];
+            
+            if (!contentData) {
+                modalResults.innerHTML = `<p class="text-sm text-red-600">抱歉，在當前階段無法切換至「${newPillar}」。</p>`;
+                return;
+            }
+
+            let newTopic = contentData.topics[Math.floor(Math.random() * contentData.topics.length)];
+            let newFormat = contentData.formats[Math.floor(Math.random() * contentData.formats.length)];
+            newTopic = newTopic.replace(/{topic}|{product}/g, industry);
+
+            let resultHTML = `
+                <h4 class="font-bold text-gray-800 mb-2">已更新計畫：</h4>
+                <div class="bg-green-50 border border-green-200 p-4 rounded-lg text-sm space-y-2">
+                    <p><strong>新內容支柱：</strong> <span class="px-2 py-1 text-xs font-medium rounded-full ${getPillarColor(newPillar)}">${newPillar}</span></p>
+                    <p><strong>新主題方向：</strong> ${newTopic}</p>
+                    <p><strong>新建議格式：</strong> ${newFormat}</p>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">提醒：這僅為即時建議，不會修改原始季度計畫表。</p>
+            `;
+            modalResults.innerHTML = resultHTML;
+        }
+
+        function copyToClipboard(text, buttonElement) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                buttonElement.textContent = '已複製！';
+                setTimeout(() => {
+                    buttonElement.textContent = '複製內容';
+                }, 2000);
+            } catch (err) {
+                console.error('無法複製內容: ', err);
+                buttonElement.textContent = '複製失敗';
+            }
+            document.body.removeChild(textarea);
+        }
+        
+        function getPillarColor(pillar){
+             switch (pillar) {
+                case '教育價值': return 'bg-blue-100 text-blue-800';
+                case '娛樂互動': return 'bg-green-100 text-green-800';
+                case '靈感啟發': return 'bg-yellow-100 text-yellow-800';
+                case '產品推廣': return 'bg-red-100 text-red-800';
+                case '顧客見證': return 'bg-purple-100 text-purple-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+    </script>
+</body>
+</html>
